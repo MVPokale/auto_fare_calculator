@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>Pune Auto Fare Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            min-height: 100vh;
+            color: #ffffff;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(135deg, #FFD700 0%, #FFC700 100%);
+            color: #000000;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(0, 0, 0, 0.1);
+            border: none;
+            color: #000000;
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .back-btn.show {
+            display: flex;
+        }
+
+        .settings-icon {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(0, 0, 0, 0.1);
+            border: none;
+            color: #000000;
+            font-size: 24px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #FFD700;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #FFD700;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255, 215, 0, 0.1);
+            border-radius: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #FFD700 0%, #FFC700 100%);
+            color: #000000;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            margin-top: 15px;
+        }
+
+        .note {
+            background: rgba(255, 215, 0, 0.1);
+            border-left: 4px solid #FFD700;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Page visibility */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .total-fare {
+            text-align: center;
+            font-size: 48px;
+            font-weight: 700;
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+
+        .fare-label {
+            text-align: center;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 30px;
+        }
+
+        .breakdown-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #FFD700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+            border-top: 2px solid #FFD700;
+            margin-top: 10px;
+            padding-top: 15px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.show {
+            display: block;
+        }
+
+        .modal-content {
+            max-width: 480px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #FFD700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 32px;
+            cursor: pointer;
+        }
+
+        .setting-item {
+            margin-bottom: 20px;
+        }
+
+        .setting-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .currency {
+            color: #FFD700;
+            font-weight: 600;
+        }
+
+        .default-badge {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 5px;
+        }
+
+        .btn-danger {
+            background: rgba(220, 53, 69, 0.2);
+            color: #ff6b6b;
+            border: 2px solid rgba(220, 53, 69, 0.5);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button class="back-btn" id="backBtn" onclick="goBack()">←</button>
+            <button class="settings-icon" onclick="openSettings()">⚙️</button>
+            <h1>🛺 Pune Auto Fare</h1>
+            <div class="subtitle">Let's go at the right fare!</div>
+        </header>
+
+        <!-- Calculator Page -->
+        <div id="calculatorPage" class="page active">
+            <div class="card">
+                <div class="input-group">
+                    <label>Distance (KM)</label>
+                    <input type="number" id="distance" step="0.1" min="0" placeholder="Enter distance">
+                </div>
+
+                <div class="input-group">
+                    <label>Waiting Time (Minutes)</label>
+                    <input type="number" id="waitingTime" min="0" placeholder="0" value="0">
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="nightCharges">
+                    <label for="nightCharges" style="margin: 0; text-transform: none; color: #fff; cursor: pointer;">Night charges (12 AM - 5 AM)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="luggage">
+                    <label for="luggage" style="margin: 0; text-transform: none; color: #fff; cursor: pointer;">Large luggage (60×40 cm+)</label>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateFare()">Calculate Fare</button>
+            </div>
+
+            <div class="note">
+                💡 <strong>Official rates (w.e.f. 01/02/2025):</strong><br>
+                Formula: Distance × ₹17.14 (rounded) • Minimum ₹26 • Night +25% • Waiting 10% per min
+            </div>
+        </div>
+
+        <!-- Result Page -->
+        <div id="resultPage" class="page">
+            <div class="card">
+                <div class="total-fare" id="totalFare">₹0</div>
+                <div class="fare-label">Total Fare</div>
+
+                <div class="breakdown-title">Fare Breakdown</div>
+                <div id="breakdownItems"></div>
+
+                <button class="btn btn-primary" onclick="goBack()">← Calculate Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Settings</div>
+                <button class="close-btn" onclick="closeSettings()">&times;</button>
+            </div>
+
+            <div class="card">
+                <div class="setting-item">
+                    <label>Base Fare</label>
+                    <div class="setting-row">
+                        <span class="currency">₹</span>
+                        <input type="number" id="baseFare" step="0.01" min="0">
+                    </div>
+                    <div class="default-badge">Default: ₹26.00</div>
+                </div>
+
+                <div class="setting-item">
+                    <label>Per KM Rate</label>
+                    <div class="setting-row">
+                        <span class="currency">₹</span>
+                        <input type="number" id="perKmRate" step="0.01" min="0">
+                    </div>
+                    <div class="default-badge">Default: ₹17.14</div>
+                </div>
+
+                <div class="setting-item">
+                    <label>Night Charge (%)</label>
+                    <div class="setting-row">
+                        <input type="number" id="nightChargePercent" min="0" max="100">
+                        <span class="currency">%</span>
+                    </div>
+                    <div class="default-badge">Default: 25%</div>
+                </div>
+
+                <div class="setting-item">
+                    <label>Luggage Charge (per item)</label>
+                    <div class="setting-row">
+                        <span class="currency">₹</span>
+                        <input type="number" id="luggageCharge" step="0.01" min="0">
+                    </div>
+                    <div class="default-badge">Default: ₹6.00</div>
+                </div>
+
+                <div class="setting-item">
+                    <label>Waiting Charge (% per min)</label>
+                    <div class="setting-row">
+                        <input type="number" id="waitingChargePercent" min="0" max="100" step="0.1">
+                        <span class="currency">%</span>
+                    </div>
+                    <div class="default-badge">Default: 10% of fare per min</div>
+                </div>
+
+                <button class="btn btn-danger" onclick="resetToDefaults()">Reset to Official Rates</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Official rates from Maharashtra Motor Vehicle Department (w.e.f. 01/02/2025)
+        const DEFAULT_RATES = {
+            baseFare: 26.00,
+            perKmRate: 17.14,
+            nightChargePercent: 25,
+            luggageCharge: 6.00,
+            waitingChargePercent: 10
+        };
+
+        // Initialize
+        function init() {
+            console.log('App initialized');
+            loadSettings();
+        }
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const settings = JSON.parse(localStorage.getItem('fareSettings')) || DEFAULT_RATES;
+            document.getElementById('baseFare').value = settings.baseFare;
+            document.getElementById('perKmRate').value = settings.perKmRate;
+            document.getElementById('nightChargePercent').value = settings.nightChargePercent;
+            document.getElementById('luggageCharge').value = settings.luggageCharge;
+            document.getElementById('waitingChargePercent').value = settings.waitingChargePercent;
+        }
+
+        // Save settings
+        function saveSettings() {
+            const settings = {
+                baseFare: parseFloat(document.getElementById('baseFare').value) || DEFAULT_RATES.baseFare,
+                perKmRate: parseFloat(document.getElementById('perKmRate').value) || DEFAULT_RATES.perKmRate,
+                nightChargePercent: parseFloat(document.getElementById('nightChargePercent').value) || DEFAULT_RATES.nightChargePercent,
+                luggageCharge: parseFloat(document.getElementById('luggageCharge').value) || DEFAULT_RATES.luggageCharge,
+                waitingChargePercent: parseFloat(document.getElementById('waitingChargePercent').value) || DEFAULT_RATES.waitingChargePercent
+            };
+            localStorage.setItem('fareSettings', JSON.stringify(settings));
+            console.log('Settings saved:', settings);
+        }
+
+        // Reset to defaults
+        function resetToDefaults() {
+            if (confirm('Reset all settings to official rates?')) {
+                localStorage.setItem('fareSettings', JSON.stringify(DEFAULT_RATES));
+                loadSettings();
+                alert('Settings reset to official rates!');
+            }
+        }
+
+        // Calculate fare
+        function calculateFare() {
+            console.log('Calculate button clicked');
+            
+            const distance = parseFloat(document.getElementById('distance').value);
+            
+            if (!distance || distance <= 0) {
+                alert('Please enter a valid distance');
+                return;
+            }
+
+            const waitingTime = parseInt(document.getElementById('waitingTime').value) || 0;
+            const nightCharges = document.getElementById('nightCharges').checked;
+            const luggage = document.getElementById('luggage').checked;
+
+            console.log('Inputs:', { distance, waitingTime, nightCharges, luggage });
+
+            const settings = JSON.parse(localStorage.getItem('fareSettings')) || DEFAULT_RATES;
+            console.log('Using settings:', settings);
+            
+            let breakdown = [];
+            
+            // Calculate base fare: Distance × Per KM Rate
+            let calculatedFare = distance * settings.perKmRate;
+            
+            // Round to nearest rupee (as per official method)
+            // Up to 49 paise neglected, 50 paise+ rounded up
+            calculatedFare = Math.round(calculatedFare);
+            
+            // Apply minimum fare
+            let subtotal = Math.max(calculatedFare, settings.baseFare);
+            
+            if (subtotal === settings.baseFare && calculatedFare < settings.baseFare) {
+                breakdown.push({ label: `Minimum Fare (${distance} km)`, value: settings.baseFare });
+            } else {
+                breakdown.push({ label: `Fare (${distance} km × ₹${settings.perKmRate})`, value: subtotal });
+            }
+            
+            // Night charges
+            let nightCharge = 0;
+            if (nightCharges) {
+                nightCharge = Math.round(subtotal * (settings.nightChargePercent / 100));
+                breakdown.push({ label: `Night Charge (${settings.nightChargePercent}%)`, value: nightCharge });
+            }
+            
+            // Waiting charges
+            let waitingCharge = 0;
+            if (waitingTime > 0) {
+                waitingCharge = Math.round(waitingTime * settings.perKmRate * (settings.waitingChargePercent / 100));
+                breakdown.push({ label: `Waiting (${waitingTime} min)`, value: waitingCharge });
+            }
+            
+            // Luggage
+            let luggageCharge = 0;
+            if (luggage) {
+                luggageCharge = settings.luggageCharge;
+                breakdown.push({ label: 'Large Luggage', value: luggageCharge });
+            }
+            
+            // Total
+            const total = subtotal + nightCharge + waitingCharge + luggageCharge;
+            
+            console.log('Calculated total:', total);
+            console.log('Breakdown:', breakdown);
+            
+            displayResults(total, breakdown);
+        }
+
+        // Display results
+        function displayResults(total, breakdown) {
+            console.log('Displaying results');
+            
+            // Update total fare
+            document.getElementById('totalFare').textContent = `₹${total}`;
+            
+            // Build breakdown HTML
+            const breakdownHTML = breakdown.map(item => 
+                `<div class="breakdown-item">
+                    <span>${item.label}</span>
+                    <span>₹${item.value.toFixed(2)}</span>
+                </div>`
+            ).join('') + 
+            `<div class="breakdown-item">
+                <span>Total</span>
+                <span>₹${total}</span>
+            </div>`;
+            
+            document.getElementById('breakdownItems').innerHTML = breakdownHTML;
+            
+            // Switch pages
+            document.getElementById('calculatorPage').classList.remove('active');
+            document.getElementById('resultPage').classList.add('active');
+            document.getElementById('backBtn').classList.add('show');
+            
+            console.log('Results displayed');
+        }
+
+        // Go back to calculator
+        function goBack() {
+            console.log('Going back to calculator');
+            document.getElementById('resultPage').classList.remove('active');
+            document.getElementById('calculatorPage').classList.add('active');
+            document.getElementById('backBtn').classList.remove('show');
+            
+            // Clear inputs
+            document.getElementById('distance').value = '';
+            document.getElementById('waitingTime').value = '0';
+            document.getElementById('nightCharges').checked = false;
+            document.getElementById('luggage').checked = false;
+        }
+
+        // Open settings
+        function openSettings() {
+            console.log('Opening settings');
+            saveSettings();
+            document.getElementById('settingsModal').classList.add('show');
+        }
+
+        // Close settings
+        function closeSettings() {
+            console.log('Closing settings');
+            saveSettings();
+            document.getElementById('settingsModal').classList.remove('show');
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
